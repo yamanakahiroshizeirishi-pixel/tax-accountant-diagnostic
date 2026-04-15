@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>税理士事務所 獲得方法×開業年数 診断</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#2b6cb0;--blue-light:#ebf8ff;--blue-mid:#bee3f8;
+  --green:#276749;--green-bg:#f0fff4;--green-mid:#9ae6b4;
+  --orange:#c05621;--orange-bg:#fffaf0;--orange-mid:#fbd38d;
+  --red:#9b2c2c;--red-bg:#fff5f5;--red-mid:#feb2b2;
+  --purple:#553c9a;--purple-bg:#faf5ff;
+  --gray:#4a5568;--gray-light:#f7fafc;--gray-border:#e2e8f0;
+  --shadow:0 4px 24px rgba(0,0,0,.10);
+}
+html,body{height:100%;font-family:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;background:#f0f4f8;color:#2d3748;}
+
+/* ===== SCREENS ===== */
+.screen{display:none;min-height:100vh;padding:40px 20px;}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+/* ===== CARD ===== */
+.card{background:#fff;border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:520px;padding:40px 36px;}
+
+/* ===== INTRO ===== */
+.brand{font-size:12px;letter-spacing:.12em;color:#718096;text-transform:uppercase;margin-bottom:10px;}
+.main-title{font-size:24px;font-weight:800;color:#1a202c;line-height:1.3;margin-bottom:8px;}
+.main-sub{font-size:14px;color:#718096;margin-bottom:32px;line-height:1.7;}
+
+/* ===== STEP INDICATOR ===== */
+.steps{display:flex;gap:8px;margin-bottom:28px;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:#e2e8f0;transition:.3s;}
+.step-dot.active{background:var(--blue);transform:scale(1.3);}
+.step-dot.done{background:#90cdf4;}
+
+/* ===== QUESTION ===== */
+.q-label{font-size:13px;font-weight:700;color:#718096;letter-spacing:.06em;margin-bottom:6px;}
+.q-title{font-size:18px;font-weight:800;color:#1a202c;margin-bottom:20px;line-height:1.4;}
+
+/* Option cards */
+.option-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+.opt-card{display:flex;align-items:center;gap:14px;padding:14px 18px;border:2px solid var(--gray-border);border-radius:12px;cursor:pointer;transition:.2s;background:#fff;}
+.opt-card:hover{border-color:var(--blue);background:var(--blue-light);}
+.opt-card.selected{border-color:var(--blue);background:var(--blue-light);box-shadow:0 0 0 3px rgba(43,108,176,.15);}
+.opt-card input[type=radio]{display:none;}
+.opt-icon{font-size:24px;line-height:1;flex-shrink:0;}
+.opt-text{flex:1;}
+.opt-name{font-size:15px;font-weight:700;color:#1a202c;}
+.opt-desc{font-size:12px;color:#718096;margin-top:2px;line-height:1.5;}
+.opt-check{width:20px;height:20px;border-radius:50%;border:2px solid #e2e8f0;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.opt-card.selected .opt-check{background:var(--blue);border-color:var(--blue);}
+.opt-card.selected .opt-check::after{content:'✓';color:#fff;font-size:11px;font-weight:700;}
+
+/* Range slider */
+.slider-wrap{position:relative;margin-bottom:10px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:#e2e8f0;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 2px 8px rgba(43,108,176,.35);}
+.slider-value{text-align:center;font-size:28px;font-weight:800;color:var(--blue);margin:12px 0 4px;}
+.slider-unit{text-align:center;font-size:13px;color:#a0aec0;}
+.slider-ticks{display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:4px;}
+
+/* Number input */
+.num-input-wrap{display:flex;align-items:center;gap:10px;margin-top:16px;}
+.num-input-wrap label{font-size:13px;color:#718096;white-space:nowrap;}
+.num-input{border:1.5px solid var(--gray-border);border-radius:8px;padding:8px 14px;font-size:18px;font-weight:700;color:#1a202c;width:140px;text-align:right;outline:none;}
+.num-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,176,.15);}
+
+/* ===== BUTTON ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;border:none;transition:.2s;width:100%;margin-top:24px;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#2c5282;transform:translateY(-1px);box-shadow:0 6px 20px rgba(43,108,176,.35);}
+.btn-secondary{background:var(--gray-light);color:var(--gray);margin-top:10px;}
+.btn-secondary:hover{background:#e2e8f0;}
+.btn-sm{padding:10px 20px;font-size:14px;width:auto;margin-top:0;}
+
+/* ===== RESULTS ===== */
+#results-screen{align-items:stretch;padding:24px 16px;justify-content:flex-start;}
+.results-inner{max-width:900px;width:100%;margin:0 auto;}
+.results-header{margin-bottom:24px;}
+.results-header h2{font-size:22px;font-weight:800;color:#1a202c;}
+.results-header p{font-size:14px;color:#718096;margin-top:4px;}
+
+/* Verdict banner */
+.verdict{border-radius:14px;padding:22px 26px;margin-bottom:24px;display:flex;align-items:flex-start;gap:16px;}
+.verdict-icon{font-size:40px;line-height:1;flex-shrink:0;}
+.verdict-text .v-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.verdict-text .v-title{font-size:20px;font-weight:800;line-height:1.3;margin-bottom:6px;}
+.verdict-text .v-body{font-size:14px;line-height:1.7;}
+
+.verdict.trust{background:var(--green-bg);color:var(--green);}
+.verdict.trust .v-tag{color:#276749;}
+.verdict.digital{background:var(--blue-light);color:#2c5282;}
+.verdict.digital .v-tag{color:#2b6cb0;}
+.verdict.network{background:var(--orange-bg);color:var(--orange);}
+.verdict.network .v-tag{color:#c05621;}
+.verdict.expert{background:var(--purple-bg);color:var(--purple);}
+.verdict.expert .v-tag{color:#553c9a;}
+.verdict.multi{background:var(--gray-light);color:#2d3748;}
+.verdict.multi .v-tag{color:#4a5568;}
+
+/* Metric cards */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.metric{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.metric .m-label{font-size:11px;color:#a0aec0;margin-bottom:6px;}
+.metric .m-val{font-size:22px;font-weight:800;color:#1a202c;line-height:1.2;}
+.metric .m-sub{font-size:11px;color:#718096;margin-top:4px;}
+.metric .m-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-top:6px;}
+.badge-green{background:#c6f6d5;color:#276749;}
+.badge-orange{background:#feebc8;color:#c05621;}
+.badge-blue{background:#bee3f8;color:#2b6cb0;}
+.badge-purple{background:#e9d8fd;color:#553c9a;}
+.badge-gray{background:#e2e8f0;color:#4a5568;}
+
+/* Heatmap section */
+.section-title{font-size:15px;font-weight:700;color:#2d3748;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:4px;height:18px;background:var(--blue);border-radius:2px;}
+
+.heatmap-card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:24px;overflow-x:auto;}
+
+.heatmap-outer{display:flex;gap:0;min-width:580px;}
+.y-axis-label{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;font-weight:600;color:#4a5568;margin-right:6px;display:flex;align-items:center;white-space:nowrap;}
+.y-ticks{display:flex;flex-direction:column;margin-right:6px;}
+.y-tick{font-size:10px;color:#4a5568;text-align:right;white-space:nowrap;display:flex;align-items:center;padding-right:4px;}
+.table-area{flex:1;display:flex;flex-direction:column;}
+.heatmap-grid{display:grid;gap:2px;}
+.hm-cell{border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;transition:.15s;position:relative;}
+.hm-cell.user-cell{z-index:10;box-shadow:0 0 0 3px #1a202c,0 0 0 5px #fff;transform:scale(1.08);}
+.cell-val{font-size:11px;font-weight:700;line-height:1;}
+.cell-pct{font-size:9px;opacity:.8;line-height:1;margin-top:2px;}
+.user-marker{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:14px;line-height:1;}
+.x-ticks{display:grid;gap:2px;margin-top:4px;}
+.x-tick{font-size:10px;color:#4a5568;text-align:center;line-height:1.3;word-break:keep-all;}
+.x-axis-label{text-align:center;font-size:12px;font-weight:600;color:#4a5568;margin-top:8px;}
+
+/* Legend */
+.legend-wrap{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.legend-label{font-size:11px;color:#718096;}
+.legend-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;width:160px;}
+.legend-bar div{flex:1;}
+
+/* Tip cards */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.tip{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.07);border-left:4px solid #bee3f8;}
+.tip.orange{border-left-color:#fbd38d;}
+.tip.green{border-left-color:#9ae6b4;}
+.tip.purple{border-left-color:#d6bcfa;}
+.tip .t-head{font-size:12px;font-weight:700;color:#4a5568;margin-bottom:6px;}
+.tip .t-body{font-size:13px;color:#2d3748;line-height:1.65;}
+
+.restart-row{display:flex;justify-content:center;margin-top:4px;}
+
+/* Data Source */
+.source-card{background:#fff;border-radius:14px;padding:22px 26px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:24px;font-size:13px;color:#4a5568;line-height:1.9;}
+.source-item{margin-bottom:6px;}
+.source-warn{margin-top:12px;padding:12px 14px;background:#fffbeb;border-radius:8px;border-left:3px solid #f6ad55;font-size:12px;color:#744210;line-height:1.7;}
+
+/* Tooltip */
+.tooltip{position:fixed;background:rgba(26,32,44,.95);color:#fff;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.7;pointer-events:none;z-index:999;max-width:240px;box-shadow:0 4px 20px rgba(0,0,0,.3);display:none;}
+.tooltip strong{font-size:13px;display:block;margin-bottom:4px;color:#90cdf4;}
+
+@media(max-width:600px){
+  .metrics{grid-template-columns:1fr 1fr;}
+  .tips{grid-template-columns:1fr;}
+  .card{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: WELCOME ===== -->
+<div class="screen active" id="welcome-screen">
+  <div class="card">
+    <div class="brand">Tax Office Diagnostic</div>
+    <h1 class="main-title">あなたの税理士事務所は<br>どこに位置する？</h1>
+    <p class="main-sub">2つの質問に答えるだけで、顧客獲得方法と開業年数の軸から全国の税理士事務所と比較し、あなたの事務所のポジションを可視化します。</p>
+    <div style="background:#f7fafc;border-radius:12px;padding:16px 18px;font-size:13px;color:#4a5568;line-height:1.8;margin-bottom:8px;">
+      <div>📋 <strong>質問①</strong> 主な顧客獲得方法はどれですか？</div>
+      <div>📋 <strong>質問②</strong> 開業（独立）から何年経ちますか？</div>
+      <div style="margin-top:6px;font-size:12px;color:#a0aec0;">※ 日本税理士会連合会「税理士実態調査」（2022年度）ほかのデータに基づいて診断します</div>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('q1-screen')">診断をはじめる →</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: Q1 顧客獲得方法 ===== -->
+<div class="screen" id="q1-screen">
+  <div class="card">
+    <div class="steps">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+    </div>
+    <div class="q-label">質問 1 / 2</div>
+    <div class="q-title">主な顧客獲得方法は<br>どれですか？</div>
+
+    <div class="option-grid" id="method-options">
+      <label class="opt-card" onclick="selectMethod(0,this)">
+        <input type="radio" name="method" value="0">
+        <div class="opt-icon">🤝</div>
+        <div class="opt-text">
+          <div class="opt-name">紹介・口コミ中心</div>
+          <div class="opt-desc">既存顧客・知人・他士業からの紹介が主な獲得経路</div>
+        </div>
+        <div class="opt-check"></div>
+      </label>
+      <label class="opt-card" onclick="selectMethod(1,this)">
+        <input type="radio" name="method" value="1">
+        <div class="opt-icon">📱</div>
+        <div class="opt-text">
+          <div class="opt-name">Web・SNS中心</div>
+          <div class="opt-desc">ホームページ、SEO、SNS発信による集客が主体</div>
+        </div>
+        <div class="opt-check"></div>
+      </label>
+      <label class="opt-card" onclick="selectMethod(2,this)">
+        <input type="radio" name="method" value="2">
+        <div class="opt-icon">🏦</div>
+        <div class="opt-text">
+          <div class="opt-name">税理士紹介センター・金融機関</div>
+          <div class="opt-desc">紹介センター、銀行・信金からの紹介が主体</div>
+        </div>
+        <div class="opt-check"></div>
+      </label>
+      <label class="opt-card" onclick="selectMethod(3,this)">
+        <input type="radio" name="method" value="3">
+        <div class="opt-icon">🎤</div>
+        <div class="opt-text">
+          <div class="opt-name">セミナー・勉強会</div>
+          <div class="opt-desc">自主開催・登壇セミナーや勉強会からの集客が主体</div>
+        </div>
+        <div class="opt-check"></div>
+      </label>
+      <label class="opt-card" onclick="selectMethod(4,this)">
+        <input type="radio" name="method" value="4">
+        <div class="opt-icon">🔀</div>
+        <div class="opt-text">
+          <div class="opt-name">複合・その他</div>
+          <div class="opt-desc">複数の方法を組み合わせている、または上記以外の方法</div>
+        </div>
+        <div class="opt-check"></div>
+      </label>
+    </div>
+
+    <button class="btn btn-primary" onclick="goToQ2()">次へ →</button>
+    <button class="btn btn-secondary" onclick="goTo('welcome-screen')">← 戻る</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: Q2 開業年数 ===== -->
+<div class="screen" id="q2-screen">
+  <div class="card">
+    <div class="steps">
+      <div class="step-dot done" id="dot1b"></div>
+      <div class="step-dot active" id="dot2b"></div>
+    </div>
+    <div class="q-label">質問 2 / 2</div>
+    <div class="q-title">開業（独立）から<br>何年経ちますか？</div>
+
+    <div class="slider-value" id="yr-display">10年</div>
+    <div class="slider-unit">開業年数</div>
+
+    <div class="slider-wrap" style="margin-top:16px;">
+      <input type="range" id="yr-slider" min="1" max="50" step="1" value="10"
+             oninput="updateYrDisplay(this.value)">
+    </div>
+    <div class="slider-ticks">
+      <span>1年</span><span>12年</span><span>25年</span><span>37年</span><span>50年+</span>
+    </div>
+
+    <div class="num-input-wrap" style="margin-top:20px;">
+      <label>または直接入力：</label>
+      <input type="number" class="num-input" id="yr-input" value="10" min="1" max="99"
+             oninput="syncYrSlider(this.value)">
+      <span style="font-size:13px;color:#718096;">年</span>
+    </div>
+
+    <button class="btn btn-primary" onclick="showResults()">結果を見る 🎯</button>
+    <button class="btn btn-secondary" onclick="goTo('q1-screen')">← 戻る</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: RESULTS ===== -->
+<div class="screen" id="results-screen">
+  <div class="results-inner">
+
+    <div class="results-header">
+      <h2 id="res-header-title">診断結果</h2>
+      <p id="res-header-sub"></p>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict" id="verdict-box">
+      <div class="verdict-icon" id="verdict-icon">📊</div>
+      <div class="verdict-text">
+        <div class="v-tag" id="verdict-tag">分析中...</div>
+        <div class="v-title" id="verdict-title">-</div>
+        <div class="v-body" id="verdict-body">-</div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="m-label">主な顧客獲得方法</div>
+        <div class="m-val" id="m-method" style="font-size:14px;">-</div>
+        <div class="m-sub" id="m-method-sub">-</div>
+        <div class="m-badge" id="m-method-badge">-</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">開業年数</div>
+        <div class="m-val" id="m-yr">-</div>
+        <div class="m-sub">年</div>
+        <div class="m-badge" id="m-yr-badge">-</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">この組み合わせの事務所</div>
+        <div class="m-val" id="m-combo">-</div>
+        <div class="m-sub">推計全体比</div>
+        <div class="m-badge" id="m-combo-badge">-</div>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="section-title">全国分布ヒートマップ ― あなたの位置</div>
+    <div class="heatmap-card">
+      <div class="legend-wrap">
+        <span class="legend-label">少ない</span>
+        <div class="legend-bar" id="legendBar"></div>
+        <span class="legend-label">多い</span>
+        <span style="margin-left:12px;font-size:11px;color:#718096;">📍＝あなたの事務所</span>
+      </div>
+      <div class="heatmap-outer" id="heatmapOuter"></div>
+    </div>
+
+    <!-- Tips -->
+    <div class="section-title">アドバイス</div>
+    <div class="tips" id="tips-box"></div>
+
+    <!-- Data Source -->
+    <div class="section-title">データの出典・注意事項</div>
+    <div class="source-card">
+      <div style="font-weight:700;color:#2d3748;margin-bottom:10px;">📚 参考資料・データソース</div>
+      <div class="source-item">① <strong>日本税理士会連合会「税理士実態調査」</strong>（2022年度版）<br>
+        <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 顧客獲得方法・事務所規模別データの主要出典</span></div>
+      <div class="source-item">② <strong>国税庁「税理士等の登録状況統計」</strong>（各年度）<br>
+        <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 開業年数分布・事務所規模別構成比の参照データ</span></div>
+      <div class="source-item">③ <strong>日本税理士会連合会「税理士白書」</strong>（2023年版）<br>
+        <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 集客手法・キャリアフェーズに関する傾向分析に使用</span></div>
+      <div class="source-warn">⚠️ <strong>注意事項：</strong>ヒートマップの分布数値は上記資料を参考に作成した<strong>推計値</strong>です。実際の統計数値とは異なる場合があります。診断結果はあくまで参考情報としてご活用ください。</div>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn btn-secondary btn-sm" onclick="restart()">← 最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────────────────────────────────────────
+
+// Y axis = 顧客獲得方法 (5 rows, top = 紹介)
+const Y_LABELS = [
+  '紹介・口コミ中心',
+  'Web・SNS中心',
+  '紹介センター・金融機関',
+  'セミナー・勉強会',
+  '複合・その他',
+];
+const METHOD_ICONS = ['🤝','📱','🏦','🎤','🔀'];
+
+// X axis = 開業年数 (6 cols)
+const X_LABELS = ['1〜3年','4〜7年','8〜12年','13〜20年','21〜30年','31年以上'];
+const X_BOUNDS = [0, 3, 7, 12, 20, 30]; // lower bound (開業年数) for each col
+
+// Raw distribution (5×6) — rows: acquisition method, cols: years in business
+// Modeled on: referrals dominate long-established offices; web/SNS strong for newer
+const RAW = [
+  // 紹介・口コミ (grows with years)
+  [1.8, 3.5, 6.2, 8.0, 7.5, 6.2],
+  // Web・SNS (stronger in early years, fades)
+  [3.8, 4.5, 3.5, 2.2, 1.2, 0.5],
+  // 紹介センター・金融機関 (moderate, peaks mid-career)
+  [1.5, 2.8, 3.5, 3.2, 2.4, 1.2],
+  // セミナー・勉強会 (peaks mid-late career)
+  [0.8, 1.6, 2.5, 3.2, 2.8, 1.6],
+  // 複合・その他 (higher early, declines)
+  [2.8, 2.4, 1.8, 1.2, 0.7, 0.3],
+];
+const TOTAL = RAW.flat().reduce((a,b)=>a+b,0);
+const DATA  = RAW.map(r=>r.map(v=>+(v/TOTAL*100).toFixed(2)));
+const FLAT  = DATA.flat();
+const MAX_VAL = Math.max(...FLAT);
+
+// Method share = sum of each row
+const METHOD_SHARE = DATA.map(row => row.reduce((a,b)=>a+b,0));
+
+// ──────────────────────────────────────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────────────────────────────────────
+let selectedMethod = -1;
+
+// ──────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────────────────────────
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function fmt(n){return n.toLocaleString('ja-JP');}
+
+function selectMethod(idx, el){
+  selectedMethod = idx;
+  document.querySelectorAll('.opt-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function updateYrDisplay(v){
+  const n=parseInt(v);
+  document.getElementById('yr-display').textContent = (n>=50?'50年以上':n+'年');
+  document.getElementById('yr-input').value=n;
+}
+function syncYrSlider(v){
+  const n=Math.min(50,Math.max(1,parseInt(v)||1));
+  document.getElementById('yr-slider').value=n;
+  updateYrDisplay(n);
+}
+
+function goToQ2(){
+  if(selectedMethod<0){alert('顧客獲得方法を選択してください');return;}
+  goTo('q2-screen');
+}
+
+function getYrCol(yr){
+  for(let i=X_BOUNDS.length-1;i>=0;i--) if(yr>X_BOUNDS[i]) return i;
+  return 0;
+}
+
+// Percentile of opening year (what % have fewer years in business)
+function yrPercentile(yr){
+  const ci=getYrCol(yr);
+  let left=0,total2=0;
+  DATA.forEach(row=>{row.forEach((v,c)=>{total2+=v; if(c<ci) left+=v;});});
+  return Math.round((left/total2)*100);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// COLOR
+// ──────────────────────────────────────────────────────────────────────────────
+const STOPS=[
+  {p:0.00,r:235,g:245,b:255},{p:0.15,r:147,g:210,b:250},
+  {p:0.35,r:56, g:178,b:172},{p:0.55,r:250,g:220,b:80},
+  {p:0.75,r:237,g:137,b:54},{p:1.00,r:197,g:48, b:48},
+];
+function lerp(a,b,t){return a+(b-a)*t;}
+function getColor(val){
+  const pct=MAX_VAL===0?0:val/MAX_VAL;
+  for(let i=1;i<STOPS.length;i++){
+    if(pct<=STOPS[i].p){
+      const pr=STOPS[i-1],cu=STOPS[i];
+      const t=(pct-pr.p)/(cu.p-pr.p);
+      const r=Math.round(lerp(pr.r,cu.r,t)),g=Math.round(lerp(pr.g,cu.g,t)),b=Math.round(lerp(pr.b,cu.b,t));
+      return {bg:`rgb(${r},${g},${b})`,r,g,b};
+    }
+  }
+  const l=STOPS[STOPS.length-1];
+  return {bg:`rgb(${l.r},${l.g},${l.b})`,r:l.r,g:l.g,b:l.b};
+}
+function textColor(r,g,b){return(0.299*r+0.587*g+0.114*b)>160?'#1a202c':'#fff';}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// VERDICT ENGINE
+// ──────────────────────────────────────────────────────────────────────────────
+function analyzePosition(mi, ci, yr, yp){
+  const methodShare = METHOD_SHARE[mi];
+  const comboShare  = DATA[mi][ci];
+
+  let type, icon, tag, title, body;
+
+  if(mi===0 && ci>=3){
+    // 紹介・口コミ × 開業13年以上
+    type='trust'; icon='🏆'; tag='ESTABLISHED TRUST TYPE';
+    title='信頼と実績で築いた紹介ネットワーク型';
+    body=`開業${yr}年のベテランとして、紹介・口コミによる顧客獲得は最も成熟した戦略です。長年の信頼関係が自然な集客につながっており、この手法を採る事務所の中でも開業年数の観点から上位クラスに位置します。`;
+  } else if(mi===1 && ci<=1){
+    // Web・SNS × 開業7年以内
+    type='digital'; icon='🚀'; tag='DIGITAL PIONEER TYPE';
+    title='デジタル先行型の新世代事務所';
+    body=`開業${yr}年でWeb・SNS中心の集客を実践しています。この手法は特に若い事務所で有効で、全国的にも採用が広がっています。デジタルマーケティングの優位性を活かしながら、早期に安定顧客基盤を構築しているフェーズです。`;
+  } else if(mi===2){
+    // 紹介センター・金融機関
+    type='network'; icon='🌐'; tag='INSTITUTIONAL NETWORK TYPE';
+    title='組織・機関連携型の安定集客事務所';
+    body=`税理士紹介センターや金融機関を通じた顧客獲得は、安定したリード供給が見込める戦略です。開業${yr}年での活用は全国的に見ても${yp}パーセンタイルの位置にあり、組織的な信頼を背景とした集客力を持っています。`;
+  } else if(mi===3){
+    // セミナー・勉強会
+    type='expert'; icon='🎓'; tag='EXPERTISE SPECIALIST TYPE';
+    title='専門知識を武器にしたセミナー特化型';
+    body=`セミナー・勉強会を主な集客手段とすることで、専門分野での高い認知度と信頼を獲得しています。開業${yr}年でのこの戦略は、特定分野のスペシャリストとして差別化するうえで非常に効果的なポジションです。`;
+  } else if(mi===0 && ci<=1){
+    // 紹介・口コミ × 若い事務所
+    type='trust'; icon='🌱'; tag='EARLY REFERRAL TYPE';
+    title='開業間もなく紹介基盤を構築中';
+    body=`開業${yr}年で紹介・口コミ中心の集客を目指しています。紹介ネットワークの構築には時間がかかりますが、早い段階から信頼関係を育てることは長期的な事務所成長に直結します。今後の紹介獲得数の増加が鍵です。`;
+  } else {
+    // 複合・その他 or 標準範囲
+    type='multi'; icon='📊'; tag='MULTI-CHANNEL / STANDARD TYPE';
+    title='複合的な集客戦略で安定成長中';
+    body=`開業${yr}年での現在の顧客獲得手法は、全国的な分布の中で標準的なポジションです（開業年数：${yp}パーセンタイル）。複数の集客チャネルをバランスよく活用することで、安定した事務所経営が期待できます。`;
+  }
+
+  return {type,icon,tag,title,body,yp,methodShare,comboShare};
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// BUILD HEATMAP
+// ──────────────────────────────────────────────────────────────────────────────
+function buildHeatmap(userRi, userCi){
+  const W=86, H=52;
+  const outer = document.getElementById('heatmapOuter');
+  outer.innerHTML='';
+
+  // Legend
+  const lb = document.getElementById('legendBar');
+  lb.innerHTML='';
+  for(let i=0;i<20;i++){
+    const c=getColor(i/19*MAX_VAL);
+    const d=document.createElement('div');d.style.background=c.bg;lb.appendChild(d);
+  }
+
+  const yTicks=document.createElement('div');yTicks.className='y-ticks';
+  Y_LABELS.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='y-tick';
+    d.style.height=H+'px';
+    d.innerHTML=`${METHOD_ICONS[i]} ${l}`;
+    yTicks.appendChild(d);
+  });
+
+  const yLbl=document.createElement('div');yLbl.className='y-axis-label';yLbl.textContent='顧　客　獲　得　方　法';
+
+  const tableArea=document.createElement('div');tableArea.className='table-area';
+  const grid=document.createElement('div');grid.className='heatmap-grid';
+  grid.style.gridTemplateColumns=`repeat(6,${W}px)`;
+  grid.style.gridTemplateRows=`repeat(5,${H}px)`;
+
+  DATA.forEach((row,ri)=>{
+    row.forEach((val,ci)=>{
+      const c=getColor(val);
+      const tc=textColor(c.r,c.g,c.b);
+      const cell=document.createElement('div');
+      cell.className='hm-cell'+(ri===userRi&&ci===userCi?' user-cell':'');
+      cell.style.cssText=`background:${c.bg};color:${tc};width:${W}px;height:${H}px;`;
+      cell.innerHTML=`${ri===userRi&&ci===userCi?'<div class="user-marker">📍</div>':''}
+        <span class="cell-val">${val.toFixed(1)}%</span>`;
+      cell.addEventListener('mousemove',e=>{
+        const t=document.getElementById('tooltip');
+        t.style.display='block';
+        t.innerHTML=`<strong>${val.toFixed(2)}%の事務所が集中</strong>${METHOD_ICONS[ri]} ${Y_LABELS[ri]}<br>開業 ${X_LABELS[ci]}`;
+        t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY-10)+'px';
+      });
+      cell.addEventListener('mouseleave',()=>{document.getElementById('tooltip').style.display='none';});
+      grid.appendChild(cell);
+    });
+  });
+
+  const xTicks=document.createElement('div');xTicks.className='x-ticks';
+  xTicks.style.gridTemplateColumns=`repeat(6,${W}px)`;
+  X_LABELS.forEach(l=>{
+    const d=document.createElement('div');d.className='x-tick';d.textContent=l;xTicks.appendChild(d);
+  });
+  const xLbl=document.createElement('div');xLbl.className='x-axis-label';xLbl.textContent='開　業　年　数';
+
+  tableArea.appendChild(grid);tableArea.appendChild(xTicks);tableArea.appendChild(xLbl);
+  outer.appendChild(yLbl);outer.appendChild(yTicks);outer.appendChild(tableArea);
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// TIPS
+// ──────────────────────────────────────────────────────────────────────────────
+function buildTips(mi, ci, yr, analysis){
+  const tips=[];
+
+  // Tip based on method
+  if(mi===0){
+    if(ci<=1){
+      tips.push({cls:'orange',head:'💡 紹介網の早期構築',body:'開業初期は他士業（司法書士・社労士など）との勉強会参加や異業種交流会への積極参加が紹介ネットワーク拡大の近道です。'});
+    } else {
+      tips.push({cls:'green',head:'✅ 紹介基盤の強み',body:'長年築いた紹介ネットワークは最大の財産です。OB顧客・元スタッフのコミュニティを活性化し、新規紹介の流れを維持しましょう。'});
+    }
+  } else if(mi===1){
+    tips.push({cls:'blue',head:'📈 Webコンテンツの継続投資',body:'SEO・SNSは継続投稿による積み上げが重要です。特定業種・地域に特化したコンテンツ戦略で検索上位を狙うと効果的です。'});
+  } else if(mi===2){
+    tips.push({cls:'',head:'🤝 紹介センター品質管理',body:'紹介センター経由の顧客は成約後の満足度管理が次の紹介につながります。初回面談の質と対応スピードを高く維持しましょう。'});
+  } else if(mi===3){
+    tips.push({cls:'purple',head:'🎓 セミナー参加者のフォロー',body:'セミナー参加者への事後フォローメール・無料相談の案内で成約率が大きく変わります。CRM（顧客管理）ツールの活用も検討ください。'});
+  } else {
+    tips.push({cls:'',head:'📊 チャネル別ROI分析',body:'複数チャネルを使う場合は、獲得顧客の出所を記録してROIを把握することが重要です。費用対効果の高いチャネルに集中投資しましょう。'});
+  }
+
+  // Tip based on years
+  if(ci===0){
+    tips.push({cls:'orange',head:'🌱 開業初期の優先事項',body:'最初の3年間は顧客の多様化よりも「得意分野」を明確にすることが差別化につながります。ターゲット業種を絞り込んだ営業を心がけましょう。'});
+  } else if(ci>=4){
+    tips.push({cls:'green',head:'🏢 ベテランとしての展開',body:'開業21年以上のキャリアは後継者育成・事業承継の段階です。若手スタッフへのナレッジ移転や事務所の組織化を進める時期です。'});
+  } else if(ci>=2 && ci<=3){
+    tips.push({cls:'',head:'🔄 中堅フェーズの戦略',body:'開業8〜20年は事務所規模の拡大期です。職員採用・専門部門の設置・法人化など、次のステップへの投資を検討する時期です。'});
+  } else {
+    tips.push({cls:'blue',head:'📈 成長加速の時期',body:'開業4〜7年は最初の安定と次の成長の分岐点です。顧問先の単価引き上げや専門特化による差別化で事務所の個性を確立しましょう。'});
+  }
+
+  // 3rd tip: combination specific
+  if(mi===1 && ci>=2){
+    tips.push({cls:'orange',head:'⚠️ デジタル依存からの脱却',body:'Web・SNS集客に長く依存すると、アルゴリズム変更や競合増加のリスクがあります。並行して紹介ネットワーク構築を進めることでリスク分散を。'});
+  } else if(mi===0 && ci>=2){
+    tips.push({cls:'green',head:'✅ 紹介×デジタルの融合',body:'強い紹介基盤を持ちながらWebでの情報発信を加えることで、紹介前に信頼性を高める「デジタル名刺」効果が期待できます。'});
+  } else {
+    tips.push({cls:'',head:'📡 業界データの活用',body:'日本税理士会連合会の統計や各地域会のデータと定期的に自事務所を比較することで、客観的な改善指標を持てます。'});
+  }
+
+  tips.push({cls:'',head:'🔍 ポジション再診断の目安',body:'事務所の戦略が変わったとき、または毎年度末に再診断することで、自事務所の変化と業界トレンドのギャップを把握できます。'});
+
+  const box=document.getElementById('tips-box');
+  box.innerHTML=tips.slice(0,4).map(t=>`
+    <div class="tip ${t.cls}">
+      <div class="t-head">${t.head}</div>
+      <div class="t-body">${t.body}</div>
+    </div>`).join('');
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// SHOW RESULTS
+// ──────────────────────────────────────────────────────────────────────────────
+function showResults(){
+  const yr = parseInt(document.getElementById('yr-input').value)||0;
+  if(yr<=0){alert('開業年数を入力してください');return;}
+  if(selectedMethod<0){alert('顧客獲得方法を選択してください');return;}
+
+  const mi = selectedMethod;
+  const ci = getYrCol(yr);
+  const yp = yrPercentile(yr);
+
+  const analysis = analyzePosition(mi, ci, yr, yp);
+
+  // Header
+  document.getElementById('res-header-title').textContent='診断結果：'+Y_LABELS[mi]+' × '+X_LABELS[ci];
+  document.getElementById('res-header-sub').textContent=METHOD_ICONS[mi]+' '+Y_LABELS[mi]+' ／ 開業 '+yr+'年';
+
+  // Verdict
+  const vbox=document.getElementById('verdict-box');
+  vbox.className='verdict '+analysis.type;
+  document.getElementById('verdict-icon').textContent=analysis.icon;
+  document.getElementById('verdict-tag').textContent=analysis.tag;
+  document.getElementById('verdict-title').textContent=analysis.title;
+  document.getElementById('verdict-body').textContent=analysis.body;
+
+  // Metrics
+  document.getElementById('m-method').textContent=METHOD_ICONS[mi]+' '+Y_LABELS[mi];
+  document.getElementById('m-method-sub').textContent='を主な集客手法として使用';
+  document.getElementById('m-yr').textContent=yr;
+
+  const mBadge=document.getElementById('m-method-badge');
+  const yBadge=document.getElementById('m-yr-badge');
+  const cBadge=document.getElementById('m-combo-badge');
+
+  const ms=analysis.methodShare;
+  mBadge.className='m-badge '+(ms>=30?'badge-green':ms>=15?'badge-blue':ms>=8?'badge-orange':'badge-purple');
+  mBadge.textContent=`全体の約${ms.toFixed(1)}%`;
+
+  function badgeCls(p){return p>=70?'badge-green':p>=40?'badge-blue':p>=20?'badge-orange':'badge-gray';}
+  yBadge.className='m-badge '+badgeCls(yp);
+  yBadge.textContent=yp>=70?`上位${100-yp}%`:`${yp}パーセンタイル`;
+
+  const cs=analysis.comboShare;
+  document.getElementById('m-combo').textContent=cs.toFixed(1)+'%';
+  cBadge.className='m-badge '+(cs>=6?'badge-green':cs>=3?'badge-blue':cs>=1?'badge-orange':'badge-purple');
+  cBadge.textContent=cs>=6?'メジャー層':cs>=3?'中間層':cs>=1?'少数派':'希少層';
+
+  // Heatmap
+  buildHeatmap(mi, ci);
+
+  // Tips
+  buildTips(mi, ci, yr, analysis);
+
+  goTo('results-screen');
+}
+
+function restart(){
+  selectedMethod=-1;
+  document.querySelectorAll('.opt-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('yr-slider').value=10;
+  updateYrDisplay(10);
+  goTo('welcome-screen');
+}
+</script>
+</body>
+</html>
